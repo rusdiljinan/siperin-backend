@@ -7,7 +7,7 @@ class RouteMeta {
 
   static RouteMeta fromLocation(String location) {
     if (location.startsWith('/kategori')) {
-      return const RouteMeta(selectedIndex: 6, title: null);
+      return const RouteMeta(selectedIndex: -1, title: null);
     }
     if (location.startsWith('/dashboard')) {
       return const RouteMeta(selectedIndex: 0, title: 'Dashboard Inventaris');

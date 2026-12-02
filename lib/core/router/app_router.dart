@@ -57,48 +57,48 @@ class AppRouter {
           pageBuilder: (context, state) =>
               AppTransitions.fade(state: state, child: const LoginPage()),
         ),
+        GoRoute(
+          path: '/kategori',
+          pageBuilder: (context, state) => AppTransitions.fadeSlide(
+            state: state,
+            child: const KategoriPage(),
+          ),
+        ),
+        GoRoute(
+          path: '/kategori/:kategoriId/barang',
+          pageBuilder: (context, state) {
+            final id =
+                int.tryParse(state.pathParameters['kategoriId'] ?? '') ?? 0;
+            final nama = state.uri.queryParameters['nama'];
+            return AppTransitions.slideFromRight(
+              state: state,
+              child: InventarisKategoriPage(
+                kategoriId: id,
+                kategoriNama: nama?.isNotEmpty == true ? nama! : 'Kategori',
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: '/kategori/:kategoriId/barang/:id',
+          pageBuilder: (context, state) {
+            final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+            final kategoriId =
+                int.tryParse(state.pathParameters['kategoriId'] ?? '') ?? 0;
+            final nama = state.uri.queryParameters['nama'];
+            return AppTransitions.slideFromRight(
+              state: state,
+              child: InventarisKategoriDetailPage(
+                barangId: id,
+                kategoriId: kategoriId,
+                kategoriNama: nama?.isNotEmpty == true ? nama! : 'Kategori',
+              ),
+            );
+          },
+        ),
         ShellRoute(
           builder: (context, state, child) => MainAppShell(child: child),
           routes: [
-            GoRoute(
-              path: '/kategori',
-              pageBuilder: (context, state) => AppTransitions.fadeSlide(
-                state: state,
-                child: const KategoriPage(),
-              ),
-            ),
-            GoRoute(
-              path: '/kategori/:kategoriId/barang',
-              pageBuilder: (context, state) {
-                final id =
-                    int.tryParse(state.pathParameters['kategoriId'] ?? '') ?? 0;
-                final nama = state.uri.queryParameters['nama'];
-                return AppTransitions.slideFromRight(
-                  state: state,
-                  child: InventarisKategoriPage(
-                    kategoriId: id,
-                    kategoriNama: nama?.isNotEmpty == true ? nama! : 'Kategori',
-                  ),
-                );
-              },
-            ),
-            GoRoute(
-              path: '/kategori/:kategoriId/barang/:id',
-              pageBuilder: (context, state) {
-                final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
-                final kategoriId =
-                    int.tryParse(state.pathParameters['kategoriId'] ?? '') ?? 0;
-                final nama = state.uri.queryParameters['nama'];
-                return AppTransitions.slideFromRight(
-                  state: state,
-                  child: InventarisKategoriDetailPage(
-                    barangId: id,
-                    kategoriId: kategoriId,
-                    kategoriNama: nama?.isNotEmpty == true ? nama! : 'Kategori',
-                  ),
-                );
-              },
-            ),
             GoRoute(
               path: '/dashboard',
               pageBuilder: (context, state) => AppTransitions.fadeSlide(

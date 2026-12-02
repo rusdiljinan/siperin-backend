@@ -24,7 +24,6 @@ class AppScaffoldShell extends StatelessWidget {
     '/aktivitas',
     '/profile',
     '/users',
-    '/kategori',
   ];
 
   void _navigate(BuildContext context, int index) {

@@ -29,7 +29,6 @@ class _AppSidebarState extends State<AppSidebar> {
     (3, Icons.history, 'Riwayat', '/aktivitas'),
     (4, Icons.person_outline, 'Profile', '/profile'),
     (5, Icons.manage_accounts_outlined, 'Mengelola Pengguna', '/users'),
-    (6, Icons.category_outlined, 'Kategori Inventaris', '/kategori'),
   ];
 
   @override

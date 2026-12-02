@@ -75,9 +75,7 @@ class _KategoriPageState extends State<KategoriPage> {
           SliverToBoxAdapter(
             child: Center(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: Responsive.contentMaxWidth(context),
-                ),
+                constraints: const BoxConstraints(maxWidth: 720),
                 child: Padding(
                   padding: Responsive.adaptivePadding(context),
                   child: Row(
@@ -145,87 +143,107 @@ class _KategoriPageState extends State<KategoriPage> {
               ),
             )
           else
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                Responsive.adaptivePadding(context).left,
-                0,
-                Responsive.adaptivePadding(context).right,
-                24,
-              ),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final kategori = _kategori[index];
-                  return Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () {
-                        final nama = Uri.encodeComponent(kategori.nama);
-                        context.go(
-                          '/kategori/${kategori.id}/barang?nama=$nama',
-                        );
-                      },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child:
-                                kategori.fotoUrl != null &&
-                                    kategori.fotoUrl!.isNotEmpty
-                                ? ClipRect(
-                                    child: Image.network(
-                                      kategori.fotoUrl!,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => Center(
-                                        child: Icon(
-                                          _iconForCategory(kategori.nama),
-                                          size: Responsive.isMobile(context)
-                                              ? 48
-                                              : 56,
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      Responsive.adaptivePadding(context).left,
+                      0,
+                      Responsive.adaptivePadding(context).right,
+                      24,
+                    ),
+                    child: GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _kategori.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: Responsive.isMobile(context)
+                            ? 1.25
+                            : 1.35,
+                      ),
+                      itemBuilder: (context, index) {
+                        final kategori = _kategori[index];
+                        return Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () {
+                              final nama = Uri.encodeComponent(kategori.nama);
+                              context.go(
+                                '/kategori/${kategori.id}/barang?nama=$nama',
+                              );
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child:
+                                      kategori.fotoUrl != null &&
+                                          kategori.fotoUrl!.isNotEmpty
+                                      ? ClipRect(
+                                          child: Image.network(
+                                            kategori.fotoUrl!,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) =>
+                                                Center(
+                                                  child: Icon(
+                                                    _iconForCategory(
+                                                      kategori.nama,
+                                                    ),
+                                                    size:
+                                                        Responsive.isMobile(
+                                                          context,
+                                                        )
+                                                        ? 48
+                                                        : 56,
+                                                    color: Theme.of(
+                                                      context,
+                                                    ).colorScheme.primary,
+                                                  ),
+                                                ),
+                                          ),
+                                        )
+                                      : ColoredBox(
                                           color: Theme.of(
                                             context,
-                                          ).colorScheme.primary,
+                                          ).colorScheme.surfaceContainerHighest,
+                                          child: Center(
+                                            child: Icon(
+                                              _iconForCategory(kategori.nama),
+                                              size: Responsive.isMobile(context)
+                                                  ? 48
+                                                  : 56,
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.primary,
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                  )
-                                : ColoredBox(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.surfaceContainerHighest,
-                                    child: Center(
-                                      child: Icon(
-                                        _iconForCategory(kategori.nama),
-                                        size: Responsive.isMobile(context)
-                                            ? 48
-                                            : 56,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
-                                      ),
-                                    ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Text(
+                                    kategori.nama,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w600),
                                   ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Text(
-                              kategori.nama,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  );
-                }, childCount: _kategori.length),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: Responsive.isMobile(context) ? 1 : 1.15,
+                  ),
                 ),
               ),
             ),

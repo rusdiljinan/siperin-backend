@@ -113,11 +113,6 @@ class _InventarisKategoriPageState extends State<InventarisKategoriPage> {
   }
 
   int _columnCount(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    if (width >= 1400) return 6;
-    if (width >= 1024) return 5;
-    if (width >= 760) return 4;
-    if (width >= 520) return 3;
     return 2;
   }
 
