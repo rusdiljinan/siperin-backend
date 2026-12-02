@@ -236,28 +236,31 @@ class _LoginPageState extends State<LoginPage>
           ),
           SafeArea(
             child: Align(
-              alignment: Alignment.topLeft,
+              alignment: Alignment.topRight,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Tooltip(
                   message: 'Kembali ke halaman kategori',
                   child: Material(
-                    color: isDark ? AppColors.darkSecondary : AppColors.paper,
+                    color: AppColors.primary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                       side: BorderSide(
-                        color: isDark
-                            ? AppColors.silk.withValues(alpha: 0.35)
-                            : AppColors.charcoal.withValues(alpha: 0.2),
+                        color: AppColors.charcoal.withValues(alpha: 0.18),
                       ),
                     ),
                     elevation: 2,
-                    child: IconButton(
-                      tooltip: 'Home',
-                      onPressed: () => context.go('/kategori'),
-                      icon: Icon(
-                        Icons.home_outlined,
-                        color: isDark ? AppColors.white : AppColors.charcoal,
+                    child: SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: IconButton(
+                        tooltip: 'Home',
+                        onPressed: () => context.go('/kategori'),
+                        icon: const Icon(
+                          Icons.home_outlined,
+                          size: 30,
+                          color: AppColors.charcoal,
+                        ),
                       ),
                     ),
                   ),
