@@ -47,6 +47,8 @@ class UpdateBarangRequest extends FormRequest
             'keterangan' => ['nullable', 'string'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
             'remove_foto' => ['nullable', 'boolean'],
+            'foto_2' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+            'remove_foto_2' => ['nullable', 'boolean'],
             'status' => ['nullable', 'in:Aktif,Nonaktif'],
         ];
     }
@@ -82,6 +84,12 @@ class UpdateBarangRequest extends FormRequest
                 $validator->errors()->add(
                     'remove_foto',
                     'Pilih untuk mengganti atau menghapus foto, jangan keduanya.'
+                );
+            }
+            if ($this->boolean('remove_foto_2') && $this->hasFile('foto_2')) {
+                $validator->errors()->add(
+                    'remove_foto_2',
+                    'Pilih untuk mengganti atau menghapus foto kedua, jangan keduanya.'
                 );
             }
         });

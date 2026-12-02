@@ -55,12 +55,13 @@ class BarangController extends Controller
     public function store(StoreBarangRequest $request): JsonResponse
     {
         $storedPhotoPath = null;
+        $storedPhoto2Path = null;
         $photoReferenceSaved = false;
 
         try {
             $data = $request->validated();
             // keep score fields if present; remove form-only keys
-            unset($data['foto'], $data['nama'], $data['kode'], $data['jumlah'], $data['kondisi'], $data['ruangan'], $data['kategori']);
+            unset($data['foto'], $data['foto_2'], $data['nama'], $data['kode'], $data['jumlah'], $data['kondisi'], $data['ruangan'], $data['kategori']);
 
             // If RBS scores are provided, evaluate and attach result
             $scoreKeys = [
@@ -109,9 +110,16 @@ class BarangController extends Controller
                 $data['foto_blob'] = null;
                 $data['foto_mime'] = null;
             }
+            if ($request->hasFile('foto_2')) {
+                $storedPhoto2Path = $request->file('foto_2')->store('barang', 'public');
+                if (! $storedPhoto2Path) {
+                    throw new \RuntimeException('Foto kedua inventaris gagal disimpan.');
+                }
+                $data['foto_barang_2'] = $storedPhoto2Path;
+            }
 
             $barang = $this->barangRepo->create($data);
-            $photoReferenceSaved = $storedPhotoPath !== null;
+            $photoReferenceSaved = true;
             $this->classification->apply($barang)->save();
 
             if ($barang->kondisi_barang === 'Rusak') {
@@ -137,15 +145,17 @@ class BarangController extends Controller
 
             return $this->success(new BarangResource($barang->load('kategori')), 'Barang berhasil disimpan', 201);
         } catch (\Throwable $e) {
-            if (
-                $storedPhotoPath
-                && ! $photoReferenceSaved
-                && ! Storage::disk('public')->delete($storedPhotoPath)
-                && Storage::disk('public')->exists($storedPhotoPath)
-            ) {
-                Log::warning('Gagal membersihkan foto inventaris yang tidak terpakai.', [
-                    'path' => $storedPhotoPath,
-                ]);
+            foreach ([$storedPhotoPath, $storedPhoto2Path] as $unusedPhotoPath) {
+                if (
+                    $unusedPhotoPath
+                    && ! $photoReferenceSaved
+                    && ! Storage::disk('public')->delete($unusedPhotoPath)
+                    && Storage::disk('public')->exists($unusedPhotoPath)
+                ) {
+                    Log::warning('Gagal membersihkan foto inventaris yang tidak terpakai.', [
+                        'path' => $unusedPhotoPath,
+                    ]);
+                }
             }
             Log::error('Gagal menyimpan inventaris baru.', ['exception' => $e]);
 
@@ -197,6 +207,34 @@ class BarangController extends Controller
         return $this->error('Foto barang tidak tersedia', 404);
     }
 
+    public function foto2(int $id)
+    {
+        $barang = Barang::query()
+            ->select(['id', 'foto_barang_2'])
+            ->find($id);
+
+        if (! $barang || ! $barang->foto_barang_2) {
+            return $this->error('Foto kedua barang tidak tersedia', 404);
+        }
+
+        $disk = Storage::disk('public');
+        if (! $disk->exists($barang->foto_barang_2)) {
+            return $this->error('Foto kedua barang tidak tersedia', 404);
+        }
+
+        $contents = $disk->get($barang->foto_barang_2);
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($contents);
+        if (! is_string($mime) || ! str_starts_with($mime, 'image/')) {
+            return $this->error('Foto kedua barang tidak valid', 404);
+        }
+
+        return response($contents, 200, [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function update(UpdateBarangRequest $request, int $id): JsonResponse
     {
         $barang = $this->barangRepo->find($id);
@@ -206,6 +244,7 @@ class BarangController extends Controller
         }
 
         $newFotoPath = null;
+        $newFoto2Path = null;
         $photoReferenceUpdated = false;
 
         try {
@@ -213,7 +252,9 @@ class BarangController extends Controller
             $data = $request->validated();
             unset(
                 $data['foto'],
+                $data['foto_2'],
                 $data['remove_foto'],
+                $data['remove_foto_2'],
                 $data['nama'],
                 $data['kode'],
                 $data['jumlah'],
@@ -258,6 +299,7 @@ class BarangController extends Controller
             $data['updated_by'] = Auth::id();
 
             $oldFotoPath = $barang->foto_barang;
+            $oldFoto2Path = $barang->foto_barang_2;
 
             if ($request->boolean('remove_foto')) {
                 $data['foto_barang'] = null;
@@ -273,9 +315,22 @@ class BarangController extends Controller
                 $data['foto_blob'] = null;
                 $data['foto_mime'] = null;
             }
+            if ($request->boolean('remove_foto_2')) {
+                $data['foto_barang_2'] = null;
+            } elseif ($request->hasFile('foto_2')) {
+                $newFoto2Path = $request->file('foto_2')->store('barang', 'public');
+                if (! $newFoto2Path) {
+                    throw new \RuntimeException('Foto kedua inventaris gagal disimpan.');
+                }
+                $data['foto_barang_2'] = $newFoto2Path;
+            }
 
             $barang = $this->barangRepo->update($barang, $data);
-            $photoReferenceUpdated = $request->hasFile('foto') || $request->boolean('remove_foto');
+            $photoReferenceUpdated =
+                $request->hasFile('foto')
+                || $request->boolean('remove_foto')
+                || $request->hasFile('foto_2')
+                || $request->boolean('remove_foto_2');
 
             if (
                 $photoReferenceUpdated
@@ -295,6 +350,16 @@ class BarangController extends Controller
                         'path' => $oldFotoPath,
                     ]);
                 }
+            }
+            if (
+                $photoReferenceUpdated
+                && $oldFoto2Path
+                && $oldFoto2Path !== $barang->foto_barang_2
+                && ! Barang::query()
+                    ->where('foto_barang_2', $oldFoto2Path)
+                    ->exists()
+            ) {
+                Storage::disk('public')->delete($oldFoto2Path);
             }
             $this->classification->apply($barang)->save();
 
@@ -329,16 +394,18 @@ class BarangController extends Controller
 
             return $this->success(new BarangResource($barang), 'Barang berhasil diperbarui');
         } catch (\Throwable $e) {
-            if (
-                $newFotoPath
-                && ! $photoReferenceUpdated
-                && ! Storage::disk('public')->delete($newFotoPath)
-                && Storage::disk('public')->exists($newFotoPath)
-            ) {
-                Log::warning('Gagal membersihkan foto inventaris yang tidak terpakai.', [
-                    'barang_id' => $id,
-                    'path' => $newFotoPath,
-                ]);
+            foreach ([$newFotoPath, $newFoto2Path] as $unusedPhotoPath) {
+                if (
+                    $unusedPhotoPath
+                    && ! $photoReferenceUpdated
+                    && ! Storage::disk('public')->delete($unusedPhotoPath)
+                    && Storage::disk('public')->exists($unusedPhotoPath)
+                ) {
+                    Log::warning('Gagal membersihkan foto inventaris yang tidak terpakai.', [
+                        'barang_id' => $id,
+                        'path' => $unusedPhotoPath,
+                    ]);
+                }
             }
             Log::error('Gagal memperbarui inventaris.', [
                 'barang_id' => $id,
@@ -361,6 +428,7 @@ class BarangController extends Controller
         $nama = $barang->nama_barang;
 
         $fotoPath = $barang->foto_barang;
+        $foto2Path = $barang->foto_barang_2;
 
         $this->barangRepo->delete($barang);
 
@@ -374,6 +442,12 @@ class BarangController extends Controller
                 'barang_id' => $id,
                 'path' => $fotoPath,
             ]);
+        }
+        if (
+            $foto2Path
+            && ! Barang::query()->where('foto_barang_2', $foto2Path)->exists()
+        ) {
+            Storage::disk('public')->delete($foto2Path);
         }
 
         $this->activityLog->log($user, 'hapus', "Inventaris {$nama} dihapus permanen oleh {$user->name}");
@@ -398,6 +472,7 @@ class BarangController extends Controller
             'id' => $barang->id,
             'nama' => $barang->nama_barang,
             'foto' => $barang->foto_barang,
+            'foto2' => $barang->foto_barang_2,
         ])->all();
 
         DB::transaction(function () use ($barangs, $user): void {
@@ -422,6 +497,12 @@ class BarangController extends Controller
                     'barang_id' => $item['id'],
                     'path' => $item['foto'],
                 ]);
+            }
+            if (
+                $item['foto2']
+                && ! Barang::query()->where('foto_barang_2', $item['foto2'])->exists()
+            ) {
+                Storage::disk('public')->delete($item['foto2']);
             }
         }
 

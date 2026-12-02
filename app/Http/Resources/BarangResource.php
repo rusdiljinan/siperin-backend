@@ -13,6 +13,9 @@ class BarangResource extends JsonResource
             || filled($this->foto_barang)
             || filled($this->foto_blob);
         $fotoUrl = $hasFoto ? url("/api/barang/{$this->id}/foto") : null;
+        $foto2Url = filled($this->foto_barang_2)
+            ? url("/api/barang/{$this->id}/foto/2")
+            : null;
 
         return [
             'id' => $this->id,
@@ -44,6 +47,10 @@ class BarangResource extends JsonResource
             'foto_url' => $fotoUrl,
             'foto_barang' => $fotoUrl,
             'has_foto' => $hasFoto,
+            'foto_2' => $foto2Url,
+            'foto2_url' => $foto2Url,
+            'foto_2_url' => $foto2Url,
+            'has_foto_2' => filled($foto2Url),
             'status' => $this->status,
             'status_perawatan' => $this->status_perawatan,
             'kategori' => $this->whenLoaded('kategori', fn () => $this->kategori->nama_kategori),

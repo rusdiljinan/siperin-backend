@@ -22,6 +22,8 @@ class UpdateKategoriRequest extends FormRequest
                 Rule::unique('kategori', 'nama_kategori')->ignore($this->route('kategori')),
             ],
             'deskripsi' => ['nullable', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+            'remove_foto' => ['nullable', 'boolean'],
         ];
     }
 }

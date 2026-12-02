@@ -35,6 +35,7 @@ class Barang extends Model
         'lokasi_ruangan',
         'keterangan',
         'foto_barang',
+        'foto_barang_2',
         'foto_blob',
         'foto_mime',
         'status',

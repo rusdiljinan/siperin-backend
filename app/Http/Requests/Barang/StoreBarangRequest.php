@@ -46,6 +46,7 @@ class StoreBarangRequest extends FormRequest
             'ruangan' => ['sometimes', 'string', 'max:100'],
             'keterangan' => ['nullable', 'string'],
             'foto' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+            'foto_2' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
             'status' => ['nullable', 'in:Aktif,Nonaktif'],
         ];
     }

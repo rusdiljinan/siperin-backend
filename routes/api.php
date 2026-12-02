@@ -51,6 +51,15 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
+// Kategori dan gambar kategori dapat dilihat publik.
+Route::get('/kategori', [KategoriController::class, 'index']);
+Route::get('/kategori/{kategori}', [KategoriController::class, 'show']);
+Route::get('/kategori/{id}/foto', [KategoriController::class, 'foto']);
+Route::get('/barang', [BarangController::class, 'index']);
+Route::get('/barang/{id}/foto', [BarangController::class, 'foto']);
+Route::get('/barang/{id}/foto/2', [BarangController::class, 'foto2']);
+Route::get('/barang/{id}', [BarangController::class, 'show']);
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
@@ -81,19 +90,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/perbaikan', [PerbaikanController::class, 'index']);
 
     // Inventaris (tabel barang)
-    Route::get('/barang', [BarangController::class, 'index']);
-    Route::get('/barang/{id}/foto', [BarangController::class, 'foto']);
     Route::get('/barang/export/{format}', [BarangController::class, 'export'])
         ->where('format', 'pdf|excel');
-    Route::get('/barang/{id}', [BarangController::class, 'show']);
     Route::get('/barang/{id}/history', [BarangController::class, 'history']);
     Route::middleware('role:admin')->delete(
         '/barang/bulk-delete',
         [BarangController::class, 'bulkDestroy']
     );
-
-    Route::get('/kategori', [KategoriController::class, 'index']);
-    Route::get('/kategori/{kategori}', [KategoriController::class, 'show']);
 
     Route::middleware('role:admin,user')->group(function () {
         Route::post('/barang', [BarangController::class, 'store']);

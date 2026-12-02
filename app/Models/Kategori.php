@@ -12,6 +12,7 @@ class Kategori extends Model
     protected $fillable = [
         'nama_kategori',
         'deskripsi',
+        'foto_kategori',
     ];
 
     public function barang(): HasMany

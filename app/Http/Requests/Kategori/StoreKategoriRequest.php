@@ -16,6 +16,7 @@ class StoreKategoriRequest extends FormRequest
         return [
             'nama_kategori' => ['required', 'string', 'max:100', 'unique:kategori,nama_kategori'],
             'deskripsi' => ['nullable', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
         ];
     }
 }
