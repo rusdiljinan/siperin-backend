@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../models/kategori_model.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/barang_service.dart';
+import '../../utils/responsive.dart';
+
+class KategoriPage extends StatefulWidget {
+  const KategoriPage({super.key});
+
+  @override
+  State<KategoriPage> createState() => _KategoriPageState();
+}
+
+class _KategoriPageState extends State<KategoriPage> {
+  bool _loading = true;
+  String? _error;
+  List<KategoriModel> _kategori = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final items = await context.read<BarangService>().fetchKategoriList();
+      if (!mounted) return;
+      setState(() {
+        _kategori = items;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.toString().replaceFirst('Exception: ', '');
+        _loading = false;
+      });
+    }
+  }
+
+  IconData _iconForCategory(String name) {
+    final value = name.toLowerCase();
+    if (value.contains('elektron')) return Icons.devices_outlined;
+    if (value.contains('furnitur') || value.contains('mebel')) {
+      return Icons.chair_outlined;
+    }
+    if (value.contains('kendaraan')) return Icons.directions_car_outlined;
+    if (value.contains('alat') || value.contains('tulis')) {
+      return Icons.edit_note_outlined;
+    }
+    if (value.contains('bangunan')) return Icons.apartment_outlined;
+    return Icons.category_outlined;
+  }
+
+  int _columnCount(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 1400) return 6;
+    if (width >= 1024) return 5;
+    if (width >= 760) return 4;
+    if (width >= 520) return 3;
+    return width >= 380 ? 2 : 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final columns = _columnCount(context);
+
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: Responsive.contentMaxWidth(context),
+                ),
+                child: Padding(
+                  padding: Responsive.adaptivePadding(context),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'INVENTARIS BALAI PELATIHAN KESEHATAN\nPROVINSI RIAU',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      OutlinedButton.icon(
+                        onPressed: auth.isAuthenticated
+                            ? () => context.go('/dashboard')
+                            : () => context.go('/login'),
+                        icon: Icon(
+                          auth.isAuthenticated
+                              ? Icons.dashboard_outlined
+                              : Icons.login,
+                        ),
+                        label: Text(
+                          auth.isAuthenticated ? 'Dashboard' : 'Login',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_loading)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_error != null)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Padding(
+                  padding: Responsive.adaptivePadding(context),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.error_outline, size: 48),
+                      const SizedBox(height: 12),
+                      Text(_error!, textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _load,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else if (_kategori.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.category_outlined, size: 48),
+                    SizedBox(height: 12),
+                    Text('Belum ada kategori inventaris'),
+                  ],
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                Responsive.adaptivePadding(context).left,
+                0,
+                Responsive.adaptivePadding(context).right,
+                24,
+              ),
+              sliver: SliverGrid(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final kategori = _kategori[index];
+                  return Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        final nama = Uri.encodeComponent(kategori.nama);
+                        context.go(
+                          '/kategori/${kategori.id}/barang?nama=$nama',
+                        );
+                      },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: ColoredBox(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerHighest,
+                              child: Center(
+                                child: Icon(
+                                  _iconForCategory(kategori.nama),
+                                  size: Responsive.isMobile(context) ? 48 : 56,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text(
+                              kategori.nama,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }, childCount: _kategori.length),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: Responsive.isMobile(context) ? 1 : 1.15,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
