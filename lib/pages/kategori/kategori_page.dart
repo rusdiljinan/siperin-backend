@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/kategori_model.dart';
-import '../../providers/auth_provider.dart';
 import '../../services/barang_service.dart';
 import '../../utils/responsive.dart';
 
@@ -61,17 +60,11 @@ class _KategoriPageState extends State<KategoriPage> {
   }
 
   int _columnCount(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    if (width >= 1400) return 6;
-    if (width >= 1024) return 5;
-    if (width >= 760) return 4;
-    if (width >= 520) return 3;
-    return width >= 380 ? 2 : 1;
+    return 2;
   }
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
     final columns = _columnCount(context);
 
     return RefreshIndicator(
@@ -99,17 +92,9 @@ class _KategoriPageState extends State<KategoriPage> {
                       ),
                       const SizedBox(width: 12),
                       OutlinedButton.icon(
-                        onPressed: auth.isAuthenticated
-                            ? () => context.go('/dashboard')
-                            : () => context.go('/login'),
-                        icon: Icon(
-                          auth.isAuthenticated
-                              ? Icons.dashboard_outlined
-                              : Icons.login,
-                        ),
-                        label: Text(
-                          auth.isAuthenticated ? 'Dashboard' : 'Login',
-                        ),
+                        onPressed: () => context.go('/login'),
+                        icon: const Icon(Icons.login),
+                        label: const Text('Login'),
                       ),
                     ],
                   ),
@@ -183,18 +168,42 @@ class _KategoriPageState extends State<KategoriPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(
-                            child: ColoredBox(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainerHighest,
-                              child: Center(
-                                child: Icon(
-                                  _iconForCategory(kategori.nama),
-                                  size: Responsive.isMobile(context) ? 48 : 56,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                              ),
-                            ),
+                            child:
+                                kategori.fotoUrl != null &&
+                                    kategori.fotoUrl!.isNotEmpty
+                                ? ClipRect(
+                                    child: Image.network(
+                                      kategori.fotoUrl!,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Center(
+                                        child: Icon(
+                                          _iconForCategory(kategori.nama),
+                                          size: Responsive.isMobile(context)
+                                              ? 48
+                                              : 56,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : ColoredBox(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.surfaceContainerHighest,
+                                    child: Center(
+                                      child: Icon(
+                                        _iconForCategory(kategori.nama),
+                                        size: Responsive.isMobile(context)
+                                            ? 48
+                                            : 56,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                      ),
+                                    ),
+                                  ),
                           ),
                           Padding(
                             padding: const EdgeInsets.all(12),

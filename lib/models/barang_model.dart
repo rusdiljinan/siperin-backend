@@ -16,7 +16,9 @@ class BarangModel {
   final int? kategoriId;
   final String status;
   final String? fotoUrl;
+  final String? foto2Url;
   final bool hasFoto;
+  final bool hasFoto2;
 
   BarangModel({
     required this.id,
@@ -36,7 +38,9 @@ class BarangModel {
     this.kategoriId,
     required this.status,
     this.fotoUrl,
+    this.foto2Url,
     this.hasFoto = false,
+    this.hasFoto2 = false,
   });
 
   factory BarangModel.fromJson(Map<String, dynamic> json) {
@@ -60,9 +64,18 @@ class BarangModel {
           : int.tryParse(json['kategori_id']?.toString() ?? ''),
       status: json['status']?.toString() ?? 'Aktif',
       fotoUrl: json['foto']?.toString() ?? json['foto_url']?.toString(),
+      foto2Url:
+          json['foto_2']?.toString() ??
+          json['foto2_url']?.toString() ??
+          json['foto_2_url']?.toString(),
       hasFoto:
           json['has_foto'] as bool? ??
           (json['foto'] != null || json['foto_url'] != null),
+      hasFoto2:
+          json['has_foto_2'] as bool? ??
+          (json['foto_2'] != null ||
+              json['foto2_url'] != null ||
+              json['foto_2_url'] != null),
     );
   }
 
@@ -92,7 +105,9 @@ class BarangModel {
     String? kondisi,
     String? status,
     String? fotoUrl,
+    String? foto2Url,
     bool? hasFoto,
+    bool? hasFoto2,
   }) {
     return BarangModel(
       id: id ?? this.id,
@@ -112,7 +127,9 @@ class BarangModel {
       kategoriId: kategoriId ?? this.kategoriId,
       status: status ?? this.status,
       fotoUrl: fotoUrl ?? this.fotoUrl,
+      foto2Url: foto2Url ?? this.foto2Url,
       hasFoto: hasFoto ?? this.hasFoto,
+      hasFoto2: hasFoto2 ?? this.hasFoto2,
     );
   }
 }

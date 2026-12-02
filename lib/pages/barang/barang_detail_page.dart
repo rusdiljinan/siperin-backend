@@ -252,32 +252,11 @@ class _BarangDetailPageState extends State<BarangDetailPage> {
           children: [
             SizedBox(
               width: imageSize,
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: b.hasFoto && b.fotoUrl != null
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: BarangFoto(
-                            barangId: b.id,
-                            fotoUrl: b.fotoUrl,
-                            service: context.read<BarangService>(),
-                            width: imageSize,
-                            height: imageSize,
-                          ),
-                        )
-                      : Icon(
-                          Icons.inventory_2,
-                          size: 80,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                ),
+              child: BarangFotoCarousel(
+                barang: b,
+                service: context.read<BarangService>(),
+                width: imageSize,
+                height: imageSize,
               ),
             ),
           ],

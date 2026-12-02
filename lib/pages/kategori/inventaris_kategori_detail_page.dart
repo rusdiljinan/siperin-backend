@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../models/barang_model.dart';
 import '../../services/barang_service.dart';
 import '../../utils/responsive.dart';
+import '../../widgets/barang_foto.dart';
 
 class InventarisKategoriDetailPage extends StatefulWidget {
   final int barangId;
@@ -78,6 +79,16 @@ class _InventarisKategoriDetailPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_barang != null)
+            Center(
+              child: BarangFotoCarousel(
+                barang: _barang!,
+                service: context.read<BarangService>(),
+                width: 320,
+                height: 320,
+              ),
+            ),
+          if (_barang != null) const SizedBox(height: 16),
           Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(

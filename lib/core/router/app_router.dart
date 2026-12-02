@@ -33,9 +33,13 @@ class AppRouter {
         final loggedIn = auth.isAuthenticated;
         final onLogin = state.matchedLocation == '/login';
         final loc = state.matchedLocation;
+        final publicKategori =
+            loc == '/kategori' ||
+            loc.startsWith('/kategori/') ||
+            loc.startsWith('/kategori?');
 
-        if (!loggedIn && !onLogin) return '/login';
-        if (loggedIn && onLogin) return '/kategori';
+        if (!loggedIn && !onLogin && !publicKategori) return '/login';
+        if (loggedIn && onLogin) return '/dashboard';
         if (loc.startsWith('/users') && auth.user?.role != 'admin') {
           return '/dashboard';
         }

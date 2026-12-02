@@ -29,12 +29,24 @@ class _InventarisKategoriPageState extends State<InventarisKategoriPage> {
   String? _error;
   int _currentPage = 0;
   int _lastPage = 1;
+  String? _fotoUrl;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _loadCategoryPhoto();
     _load();
+  }
+
+  Future<void> _loadCategoryPhoto() async {
+    try {
+      final kategori = await context.read<BarangService>().fetchKategoriDetail(
+        widget.kategoriId,
+      );
+      if (!mounted) return;
+      setState(() => _fotoUrl = kategori.fotoUrl);
+    } catch (_) {}
   }
 
   @override
@@ -149,6 +161,41 @@ class _InventarisKategoriPageState extends State<InventarisKategoriPage> {
               ),
             ),
           ),
+          if (_fotoUrl != null && _fotoUrl!.isNotEmpty)
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Responsive.adaptivePadding(context).left,
+                      vertical: 8,
+                    ),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          _fotoUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => ColoredBox(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest,
+                            child: const Center(
+                              child: Icon(
+                                Icons.image_not_supported_outlined,
+                                size: 48,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           if (_loading)
             const SliverFillRemaining(
               hasScrollBody: false,

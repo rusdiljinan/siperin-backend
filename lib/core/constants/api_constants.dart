@@ -16,6 +16,7 @@ class ApiConstants {
   static const String barangBulkDelete = '/barang/bulk-delete';
   static String barangDetail(int id) => '/barang/$id';
   static String barangFoto(int id) => '/barang/$id/foto';
+  static String barangFoto2(int id) => '/barang/$id/foto/2';
   static String barangHistory(int id) => '/barang/$id/history';
 
   static const String kategori = '/kategori';

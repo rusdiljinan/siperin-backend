@@ -43,10 +43,14 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
   DateTime? _tahunDate;
   XFile? _foto;
   Future<Uint8List>? _selectedFotoBytes;
+  XFile? _foto2;
+  Future<Uint8List>? _selectedFoto2Bytes;
   bool _loading = false;
   String? _uploadStatus;
   bool _removeExistingFoto = false;
+  bool _removeExistingFoto2 = false;
   String? _existingFotoUrl;
+  String? _existingFoto2Url;
   int? _kategoriId;
   Map<String, int> _kategoriIds = {};
   List<MapEntry<String, int>> _kategoriOptions = [];
@@ -111,6 +115,7 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
     _kondisi = b.kondisi.trim();
     _tahunDate = DateTime(b.tahunPembelian);
     _existingFotoUrl = b.fotoUrl;
+    _existingFoto2Url = b.foto2Url;
   }
 
   void _resetForm() {
@@ -135,7 +140,11 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
     _selectedFotoBytes = null;
     _uploadStatus = null;
     _removeExistingFoto = false;
+    _removeExistingFoto2 = false;
     _existingFotoUrl = null;
+    _existingFoto2Url = null;
+    _foto2 = null;
+    _selectedFoto2Bytes = null;
   }
 
   @override
@@ -170,6 +179,27 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
           message: source == ImageSource.camera
               ? 'Kamera tidak dapat digunakan. Silakan pilih foto dari galeri.'
               : 'Foto gagal dipilih: ${_errorMessage(error)}',
+          isError: true,
+        );
+      }
+    }
+  }
+
+  Future<void> _pickImage2(ImageSource source) async {
+    try {
+      final file = await ImageUtils.pickCompressed(source);
+      if (file != null && mounted) {
+        setState(() {
+          _foto2 = file;
+          _selectedFoto2Bytes = file.readAsBytes();
+          _removeExistingFoto2 = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        SnackbarHelper.show(
+          context,
+          message: 'Foto kedua gagal dipilih: ${_errorMessage(error)}',
           isError: true,
         );
       }
@@ -340,7 +370,11 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
 
     setState(() {
       _loading = true;
-      _uploadStatus = _foto != null || _removeExistingFoto
+      _uploadStatus =
+          _foto != null ||
+              _foto2 != null ||
+              _removeExistingFoto ||
+              _removeExistingFoto2
           ? 'Mengunggah foto...'
           : 'Menyimpan data...';
     });
@@ -352,11 +386,13 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
           widget.barang!.id,
           _formData(),
           foto: _foto,
+          foto2: _foto2,
           removeFoto: _removeExistingFoto,
+          removeFoto2: _removeExistingFoto2,
         );
         await _closeOnSuccess('Perubahan inventaris berhasil disimpan.');
       } else {
-        await service.create(_formData(), foto: _foto);
+        await service.create(_formData(), foto: _foto, foto2: _foto2);
         _resetForm();
         await _closeOnSuccess('Barang berhasil disimpan');
       }
@@ -384,7 +420,9 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
       extra: {
         'form': form,
         'foto': _foto,
+        'foto2': _foto2,
         'removeFoto': _removeExistingFoto,
+        'removeFoto2': _removeExistingFoto2,
         'returnToEdit': true,
       },
     );
@@ -436,6 +474,8 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
                         ),
                       ),
                     _buildFotoPicker(),
+                    const SizedBox(height: 12),
+                    _buildFoto2Picker(),
                     const SizedBox(height: 16),
                     _row2(
                       TextFormField(
@@ -649,6 +689,140 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         );
                       }
+
+                      Widget _buildFoto2Picker() {
+                        return Column(
+                          children: [
+                            Container(
+                              height: 140,
+                              width: 140,
+                              decoration: BoxDecoration(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Theme.of(context).colorScheme.outline,
+                                ),
+                              ),
+                              child: _foto2 != null
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: FutureBuilder<Uint8List>(
+                                        future: _selectedFoto2Bytes,
+                                        builder: (context, snapshot) {
+                                          if (!snapshot.hasData) {
+                                            return const Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            );
+                                          }
+                                          return Image.memory(
+                                            snapshot.data!,
+                                            width: 140,
+                                            height: 140,
+                                            fit: BoxFit.contain,
+                                          );
+                                        },
+                                      ),
+                                    )
+                                  : _existingFoto2Url != null &&
+                                        !_removeExistingFoto2
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: FutureBuilder<Uint8List?>(
+                                        future: context
+                                            .read<BarangService>()
+                                            .getFoto2(widget.barang!.id),
+                                        builder: (context, snapshot) {
+                                          if (!snapshot.hasData) {
+                                            return const Center(
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            );
+                                          }
+                                          return Image.memory(
+                                            snapshot.data!,
+                                            width: 140,
+                                            height: 140,
+                                            fit: BoxFit.contain,
+                                          );
+                                        },
+                                      ),
+                                    )
+                                  : Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.add_a_photo_outlined,
+                                          size: 42,
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          _removeExistingFoto2
+                                              ? 'Foto kedua akan dihapus'
+                                              : 'Belum ada foto kedua',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 8,
+                              children: [
+                                TextButton.icon(
+                                  onPressed: _loading
+                                      ? null
+                                      : () => _pickImage2(ImageSource.camera),
+                                  icon: const Icon(Icons.camera_alt),
+                                  label: const Text('Foto 2 Kamera'),
+                                ),
+                                TextButton.icon(
+                                  onPressed: _loading
+                                      ? null
+                                      : () => _pickImage2(ImageSource.gallery),
+                                  icon: const Icon(Icons.photo_library),
+                                  label: const Text('Foto 2 Galeri'),
+                                ),
+                                if (_foto2 != null)
+                                  TextButton.icon(
+                                    onPressed: _loading
+                                        ? null
+                                        : () => setState(() {
+                                            _foto2 = null;
+                                            _selectedFoto2Bytes = null;
+                                          }),
+                                    icon: const Icon(Icons.undo),
+                                    label: const Text('Batalkan foto kedua'),
+                                  ),
+                                if (widget.isEdit &&
+                                    (_existingFoto2Url != null ||
+                                        _removeExistingFoto2))
+                                  TextButton.icon(
+                                    onPressed: _loading
+                                        ? null
+                                        : () => setState(
+                                            () => _removeExistingFoto2 =
+                                                !_removeExistingFoto2,
+                                          ),
+                                    icon: const Icon(Icons.delete_outline),
+                                    label: Text(
+                                      _removeExistingFoto2
+                                          ? 'Batalkan hapus foto kedua'
+                                          : 'Hapus foto kedua',
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        );
+                      }
+
                       if (!snapshot.hasData) {
                         return const Center(child: CircularProgressIndicator());
                       }
@@ -746,6 +920,121 @@ class _BarangFormWidgetState extends State<BarangFormWidget> {
                 icon: const Icon(Icons.delete_outline),
                 label: Text(
                   _removeExistingFoto ? 'Batalkan hapus' : 'Hapus foto',
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFoto2Picker() {
+    return Column(
+      children: [
+        Container(
+          height: 140,
+          width: 140,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Theme.of(context).colorScheme.outline),
+          ),
+          child: _foto2 != null
+              ? FutureBuilder<Uint8List>(
+                  future: _selectedFoto2Bytes,
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.memory(
+                        snapshot.data!,
+                        width: 140,
+                        height: 140,
+                        fit: BoxFit.contain,
+                      ),
+                    );
+                  },
+                )
+              : _existingFoto2Url != null && !_removeExistingFoto2
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: FutureBuilder<Uint8List?>(
+                    future: context.read<BarangService>().getFoto2(
+                      widget.barang!.id,
+                    ),
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData) {
+                        return const Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        );
+                      }
+                      return Image.memory(
+                        snapshot.data!,
+                        width: 140,
+                        height: 140,
+                        fit: BoxFit.contain,
+                      );
+                    },
+                  ),
+                )
+              : const Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.add_a_photo_outlined, size: 42),
+                    SizedBox(height: 6),
+                    Text(
+                      'Belum ada foto kedua',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 11),
+                    ),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              onPressed: _loading
+                  ? null
+                  : () => _pickImage2(ImageSource.camera),
+              icon: const Icon(Icons.camera_alt),
+              label: const Text('Foto 2 Kamera'),
+            ),
+            TextButton.icon(
+              onPressed: _loading
+                  ? null
+                  : () => _pickImage2(ImageSource.gallery),
+              icon: const Icon(Icons.photo_library),
+              label: const Text('Foto 2 Galeri'),
+            ),
+            if (_foto2 != null)
+              TextButton.icon(
+                onPressed: _loading
+                    ? null
+                    : () => setState(() {
+                        _foto2 = null;
+                        _selectedFoto2Bytes = null;
+                      }),
+                icon: const Icon(Icons.undo),
+                label: const Text('Batalkan foto kedua'),
+              ),
+            if (widget.isEdit &&
+                (_existingFoto2Url != null || _removeExistingFoto2))
+              TextButton.icon(
+                onPressed: _loading
+                    ? null
+                    : () => setState(
+                        () => _removeExistingFoto2 = !_removeExistingFoto2,
+                      ),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(
+                  _removeExistingFoto2
+                      ? 'Batalkan hapus foto kedua'
+                      : 'Hapus foto kedua',
                 ),
               ),
           ],

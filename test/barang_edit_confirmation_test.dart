@@ -48,7 +48,9 @@ class _MockBarangService extends BarangService {
     Map<String, dynamic> data, {
     String? fotoPath,
     XFile? foto,
+    XFile? foto2,
     bool removeFoto = false,
+    bool removeFoto2 = false,
   }) async {
     updateCalls++;
     updatedId = id;
@@ -63,6 +65,7 @@ class _MockBarangService extends BarangService {
     Map<String, dynamic> data, {
     String? fotoPath,
     XFile? foto,
+    XFile? foto2,
   }) async {
     createCalls++;
     return barang;

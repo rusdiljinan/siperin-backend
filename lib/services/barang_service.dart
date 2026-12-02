@@ -11,6 +11,7 @@ import 'api_client.dart';
 class BarangService {
   final ApiClient _api;
   final Map<int, Future<Uint8List?>> _fotoRequests = {};
+  final Map<int, Future<Uint8List?>> _foto2Requests = {};
 
   BarangService(this._api);
 
@@ -70,6 +71,24 @@ class BarangService {
       return result;
     } on DioException catch (e) {
       throw Exception(_dioMessage(e, 'Gagal memuat kategori'));
+    }
+  }
+
+  Future<KategoriModel> fetchKategoriDetail(int id) async {
+    try {
+      final response = await _api.dio.get('${ApiConstants.kategori}/$id');
+      final json = _asMap(response.data);
+      if (!ApiResponseParser.isSuccess(json)) {
+        throw Exception(
+          ApiResponseParser.extractErrorMessage(
+            json,
+            fallback: 'Gagal memuat detail kategori',
+          ),
+        );
+      }
+      return KategoriModel.fromJson(ApiResponseParser.extractObject(json));
+    } on DioException catch (e) {
+      throw Exception(_dioMessage(e, 'Gagal memuat detail kategori'));
     }
   }
 
@@ -213,18 +232,25 @@ class BarangService {
     Map<String, dynamic> data, {
     String? fotoPath,
     XFile? foto,
+    XFile? foto2,
   }) async {
     try {
       final Response<dynamic> response;
-      if (foto != null || fotoPath != null) {
+      if (foto != null || fotoPath != null || foto2 != null) {
         final form = FormData.fromMap({
           ...data,
-          'foto': foto != null
-              ? MultipartFile.fromBytes(
-                  await foto.readAsBytes(),
-                  filename: foto.name,
-                )
-              : await MultipartFile.fromFile(fotoPath!),
+          if (foto != null)
+            'foto': MultipartFile.fromBytes(
+              await foto.readAsBytes(),
+              filename: foto.name,
+            )
+          else if (fotoPath != null)
+            'foto': await MultipartFile.fromFile(fotoPath),
+          if (foto2 != null)
+            'foto_2': MultipartFile.fromBytes(
+              await foto2.readAsBytes(),
+              filename: foto2.name,
+            ),
         });
         response = await _api.dio.post(ApiConstants.barang, data: form);
       } else {
@@ -235,6 +261,7 @@ class BarangService {
         fallback: 'Gagal menambah barang',
       );
       invalidateFoto(barang.id);
+      invalidateFoto2(barang.id);
       return barang;
     } on DioException catch (e) {
       throw Exception(_dioMessage(e, 'Gagal menambah barang'));
@@ -246,11 +273,17 @@ class BarangService {
     Map<String, dynamic> data, {
     String? fotoPath,
     XFile? foto,
+    XFile? foto2,
     bool removeFoto = false,
+    bool removeFoto2 = false,
   }) async {
     try {
       final Response<dynamic> response;
-      if (foto != null || fotoPath != null || removeFoto) {
+      if (foto != null ||
+          fotoPath != null ||
+          removeFoto ||
+          foto2 != null ||
+          removeFoto2) {
         final form = FormData.fromMap({
           ...data,
           if (foto != null)
@@ -261,6 +294,12 @@ class BarangService {
           else if (fotoPath != null)
             'foto': await MultipartFile.fromFile(fotoPath),
           if (removeFoto) 'remove_foto': true,
+          if (foto2 != null)
+            'foto_2': MultipartFile.fromBytes(
+              await foto2.readAsBytes(),
+              filename: foto2.name,
+            ),
+          if (removeFoto2) 'remove_foto_2': true,
         });
         response = await _api.dio.post(
           ApiConstants.barangDetail(id),
@@ -277,6 +316,7 @@ class BarangService {
         fallback: 'Gagal memperbarui barang',
       );
       invalidateFoto(id);
+      invalidateFoto2(id);
       return barang;
     } on DioException catch (e) {
       throw Exception(_dioMessage(e, 'Gagal memperbarui barang'));
@@ -287,8 +327,16 @@ class BarangService {
     return _fotoRequests.putIfAbsent(id, () => _loadFoto(id));
   }
 
+  Future<Uint8List?> getFoto2(int id) {
+    return _foto2Requests.putIfAbsent(id, () => _loadFoto2(id));
+  }
+
   void invalidateFoto(int id) {
     _fotoRequests.remove(id);
+  }
+
+  void invalidateFoto2(int id) {
+    _foto2Requests.remove(id);
   }
 
   Future<Uint8List?> _loadFoto(int id) async {
@@ -306,9 +354,31 @@ class BarangService {
           'Gagal memuat foto barang (HTTP ${response.statusCode})',
         );
       }
+
       return Uint8List.fromList(response.data!);
     } on DioException catch (e) {
       throw Exception(_dioMessage(e, 'Gagal memuat foto barang'));
+    }
+  }
+
+  Future<Uint8List?> _loadFoto2(int id) async {
+    try {
+      final response = await _api.dio.get<List<int>>(
+        ApiConstants.barangFoto2(id),
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': 'image/*'},
+        ),
+      );
+      if (response.statusCode == 404) return null;
+      if (response.statusCode != 200 || response.data == null) {
+        throw Exception(
+          'Gagal memuat foto kedua barang (HTTP ${response.statusCode})',
+        );
+      }
+      return Uint8List.fromList(response.data!);
+    } on DioException catch (e) {
+      throw Exception(_dioMessage(e, 'Gagal memuat foto kedua barang'));
     }
   }
 

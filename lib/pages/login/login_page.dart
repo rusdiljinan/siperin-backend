@@ -51,7 +51,7 @@ class _LoginPageState extends State<LoginPage>
     );
     if (!mounted) return;
     if (ok) {
-      context.go('/kategori');
+      context.go('/dashboard');
     }
   }
 
