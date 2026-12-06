@@ -145,6 +145,26 @@ class _BarangFotoCarouselState extends State<BarangFotoCarousel> {
     }
 
     final photoCount = hasFirst && hasSecond ? 2 : 1;
+    final photos = <Widget>[
+      if (hasFirst)
+        _PhotoMemory(
+          future: widget.service.getFoto(widget.barang.id),
+          width: widget.width,
+          height: widget.height,
+        )
+      else if (hasSecond)
+        _PhotoMemory(
+          future: widget.service.getFoto2(widget.barang.id),
+          width: widget.width,
+          height: widget.height,
+        ),
+      if (hasFirst && hasSecond)
+        _PhotoMemory(
+          future: widget.service.getFoto2(widget.barang.id),
+          width: widget.width,
+          height: widget.height,
+        ),
+    ];
     return SizedBox(
       width: widget.width,
       height: widget.height,
@@ -156,26 +176,7 @@ class _BarangFotoCarouselState extends State<BarangFotoCarousel> {
               child: PageView(
                 controller: _controller,
                 onPageChanged: (index) => setState(() => _index = index),
-                children: [
-                  if (hasFirst)
-                    _PhotoMemory(
-                      future: widget.service.getFoto(widget.barang.id),
-                      width: widget.width,
-                      height: widget.height,
-                    )
-                  else
-                    _PhotoMemory(
-                      future: widget.service.getFoto2(widget.barang.id),
-                      width: widget.width,
-                      height: widget.height,
-                    ),
-                  if (hasSecond)
-                    _PhotoMemory(
-                      future: widget.service.getFoto2(widget.barang.id),
-                      width: widget.width,
-                      height: widget.height,
-                    ),
-                ],
+                children: photos,
               ),
             ),
           ),

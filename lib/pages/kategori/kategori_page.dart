@@ -59,8 +59,138 @@ class _KategoriPageState extends State<KategoriPage> {
     return Icons.category_outlined;
   }
 
+  Widget _buildCategoryCard(BuildContext context, KategoriModel kategori) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () {
+          final nama = Uri.encodeComponent(kategori.nama);
+          context.go('/kategori/${kategori.id}/barang?nama=$nama');
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: kategori.fotoUrl != null && kategori.fotoUrl!.isNotEmpty
+                  ? ClipRect(
+                      child: Image.network(
+                        kategori.fotoUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Center(
+                          child: Icon(
+                            _iconForCategory(kategori.nama),
+                            size: 56,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    )
+                  : ColoredBox(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                      child: Center(
+                        child: Icon(
+                          _iconForCategory(kategori.nama),
+                          size: 56,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                kategori.nama,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHorizontalCategoryCard(
+    BuildContext context,
+    KategoriModel kategori,
+  ) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () {
+          final nama = Uri.encodeComponent(kategori.nama);
+          context.go('/kategori/${kategori.id}/barang?nama=$nama');
+        },
+        child: SizedBox(
+          height: 96,
+          child: Row(
+            children: [
+              AspectRatio(
+                aspectRatio: 1,
+                child: kategori.fotoUrl != null && kategori.fotoUrl!.isNotEmpty
+                    ? Image.network(
+                        kategori.fotoUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Center(
+                          child: Icon(
+                            _iconForCategory(kategori.nama),
+                            size: 40,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      )
+                    : ColoredBox(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
+                        child: Center(
+                          child: Icon(
+                            _iconForCategory(kategori.nama),
+                            size: 40,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    kategori.nama,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   int _columnCount(BuildContext context) {
-    return 2;
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 1024) return 4;
+    if (width >= 800) return 3;
+    if (width >= 600) return 2;
+    return 1;
   }
 
   @override
@@ -75,7 +205,7 @@ class _KategoriPageState extends State<KategoriPage> {
           SliverToBoxAdapter(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
+                constraints: const BoxConstraints(maxWidth: 1200),
                 child: Padding(
                   padding: Responsive.adaptivePadding(context),
                   child: Row(
@@ -146,7 +276,7 @@ class _KategoriPageState extends State<KategoriPage> {
             SliverToBoxAdapter(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
+                  constraints: const BoxConstraints(maxWidth: 1200),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       Responsive.adaptivePadding(context).left,
@@ -154,95 +284,39 @@ class _KategoriPageState extends State<KategoriPage> {
                       Responsive.adaptivePadding(context).right,
                       24,
                     ),
-                    child: GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _kategori.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: Responsive.isMobile(context)
-                            ? 1.25
-                            : 1.35,
-                      ),
-                      itemBuilder: (context, index) {
-                        final kategori = _kategori[index];
-                        return Card(
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: () {
-                              final nama = Uri.encodeComponent(kategori.nama);
-                              context.go(
-                                '/kategori/${kategori.id}/barang?nama=$nama',
-                              );
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(
-                                  child:
-                                      kategori.fotoUrl != null &&
-                                          kategori.fotoUrl!.isNotEmpty
-                                      ? ClipRect(
-                                          child: Image.network(
-                                            kategori.fotoUrl!,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) =>
-                                                Center(
-                                                  child: Icon(
-                                                    _iconForCategory(
-                                                      kategori.nama,
-                                                    ),
-                                                    size:
-                                                        Responsive.isMobile(
-                                                          context,
-                                                        )
-                                                        ? 48
-                                                        : 56,
-                                                    color: Theme.of(
-                                                      context,
-                                                    ).colorScheme.primary,
-                                                  ),
-                                                ),
-                                          ),
-                                        )
-                                      : ColoredBox(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.surfaceContainerHighest,
-                                          child: Center(
-                                            child: Icon(
-                                              _iconForCategory(kategori.nama),
-                                              size: Responsive.isMobile(context)
-                                                  ? 48
-                                                  : 56,
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.primary,
-                                            ),
-                                          ),
-                                        ),
+                    child: Responsive.isMobile(context)
+                        ? Column(
+                            children: [
+                              for (
+                                var index = 0;
+                                index < _kategori.length;
+                                index++
+                              ) ...[
+                                _buildHorizontalCategoryCard(
+                                  context,
+                                  _kategori[index],
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Text(
-                                    kategori.nama,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w600),
-                                  ),
-                                ),
+                                if (index != _kategori.length - 1)
+                                  const SizedBox(height: 10),
                               ],
-                            ),
+                            ],
+                          )
+                        : GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: _kategori.length,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: columns,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  childAspectRatio: columns == 4 ? 1.2 : 1.35,
+                                ),
+                            itemBuilder: (context, index) {
+                              final kategori = _kategori[index];
+                              return _buildCategoryCard(context, kategori);
+                            },
                           ),
-                        );
-                      },
-                    ),
                   ),
                 ),
               ),
