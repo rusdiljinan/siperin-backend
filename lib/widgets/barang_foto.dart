@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/barang_model.dart';
 import '../services/barang_service.dart';
@@ -239,7 +239,7 @@ class _PhotoMemory extends StatelessWidget {
           width: width,
           height: height,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => ColoredBox(
+          errorBuilder: (_, _, _) => ColoredBox(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
             child: const Center(
               child: Icon(Icons.broken_image_outlined, size: 48),

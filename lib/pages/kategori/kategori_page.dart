@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -77,7 +77,7 @@ class _KategoriPageState extends State<KategoriPage> {
                       child: Image.network(
                         kategori.fotoUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Center(
+                        errorBuilder: (_, _, _) => Center(
                           child: Icon(
                             _iconForCategory(kategori.nama),
                             size: 56,
@@ -139,7 +139,7 @@ class _KategoriPageState extends State<KategoriPage> {
                     ? Image.network(
                         kategori.fotoUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Center(
+                        errorBuilder: (_, _, _) => Center(
                           child: Icon(
                             _iconForCategory(kategori.nama),
                             size: 40,

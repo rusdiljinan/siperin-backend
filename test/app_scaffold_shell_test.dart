@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:inventaris_instansi/models/user_model.dart';
@@ -27,15 +27,15 @@ GoRouter _router() => GoRouter(
   initialLocation: '/dashboard',
   routes: [
     ShellRoute(
-      builder: (_, __, child) => MainAppShell(child: child),
+      builder: (_, _, child) => MainAppShell(child: child),
       routes: [
         GoRoute(
           path: '/dashboard',
-          builder: (_, __) => const Scaffold(body: Text('Dashboard content')),
+          builder: (_, _) => const Scaffold(body: Text('Dashboard content')),
         ),
         GoRoute(
           path: '/inventaris',
-          builder: (_, __) => const Scaffold(body: Text('Inventaris content')),
+          builder: (_, _) => const Scaffold(body: Text('Inventaris content')),
         ),
       ],
     ),

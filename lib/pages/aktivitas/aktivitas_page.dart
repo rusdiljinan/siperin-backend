@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
 import '../../core/theme/app_colors.dart';
@@ -62,7 +62,7 @@ class _AktivitasPageState extends State<AktivitasPage> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: Responsive.adaptivePadding(context),
                     itemCount: 5,
-                    itemBuilder: (_, __) => const Padding(
+                    itemBuilder: (_, _) => const Padding(
                       padding: EdgeInsets.only(bottom: 12),
                       child: LoadingSkeleton(height: 80),
                     ),

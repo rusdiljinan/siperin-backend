@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -102,7 +102,7 @@ class _BarangListPageState extends State<BarangListPage> {
                     itemCount: 6,
                     controller: _scrollController,
                     padding: Responsive.adaptivePadding(context),
-                    itemBuilder: (ctx2, __) => Padding(
+                    itemBuilder: (ctx2, _) => Padding(
                       padding: Responsive.adaptivePadding(ctx2),
                       child: const LoadingSkeleton(height: 72),
                     ),
@@ -662,8 +662,8 @@ class _BarangListPageState extends State<BarangListPage> {
                   padding: Responsive.adaptivePadding(context),
                   child: DataTable(
                     columnSpacing: 16,
-                    headingRowColor: MaterialStateProperty.all(
-                      Theme.of(context).colorScheme.primary.withOpacity(0.08),
+                    headingRowColor: WidgetStateProperty.all(
+                      Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
                     ),
                     columns: const [
                       DataColumn(label: Text('Foto')),

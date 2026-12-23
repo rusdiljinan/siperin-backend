@@ -19,7 +19,7 @@ class UserManagementService {
         ApiConstants.users,
         queryParameters: {
           if (search.trim().isNotEmpty) 'search': search.trim(),
-          if (role != null) 'role': role,
+          'role': ?role,
           'page': page,
         },
       );

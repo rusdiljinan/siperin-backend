@@ -13,7 +13,7 @@ class AktivitasService {
     try {
       await _api.dio.post(
         ApiConstants.aktivitasLogPrint,
-        data: {if (deskripsi != null) 'deskripsi': deskripsi},
+        data: {'deskripsi': ?deskripsi},
       );
     } on DioException catch (e) {
       throw Exception(_dioMessage(e, 'Gagal mencatat aktivitas print'));
