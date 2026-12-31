@@ -1,0 +1,30 @@
+* [33m6c3330f[m[33m ([m[1;31morigin/master[m[33m, [m[1;32mmaster[m[33m)[m backend 2.2
+* [33me157ce5[m backend 2.0
+* [33m34b72f4[m[33m ([m[1;32maudit-recovery-root-20261229[m[33m)[m penambahan backend
+* [33mba832be[m perubahan
+* [33m6709f15[m perubahan untuk halaman sebelum login
+* [33mac2cc28[m Pindahkan dan besarkan tombol Home login
+* [33mb37e1a1[m Tambah tombol Home pada halaman login
+* [33m8db97c9[m Rapikan publikasi kategori dan navigasi
+*   [33m3e41297[m Merge remote master setelah sinkronisasi revisi SIPERIN
+[32m|[m[33m\[m  
+[32m|[m * [33m8fed9e3[m oke
+[32m|[m * [33m578b719[m perbaikan backend 2.0
+[32m|[m * [33mc733b68[m Update UI dan navigasi SIPERIN
+[32m|[m * [33m0281b8e[m perbaikan kategori
+* [33m1df9f85[m Menambah publikasi kategori dan dua foto inventaris
+ [33m\[m 
+  * [33md0525aa[m perubahan 2.0
+*   [33m114603d[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mbackup-main-before-merge[m[33m)[m Merge branch 'main' of https://github.com/rusdiljinan/siperin-backend
+[34m|[m[35m\[m  
+[34m|[m * [33mac51697[m Require ext-gd and ext-zip so the Railway build installs them (#1)
+* [35m|[m [33m7fa397c[m backend 2.1
+[35m|[m[35m/[m  
+[35m|[m * [33ma654f6e[m[33m ([m[1;31morigin/fix/php-gd-zip-extensions[m[33m)[m Require ext-gd and ext-zip so the Railway build installs them
+[35m|[m[35m/[m  
+* [33m06f7d52[m Tambah foto kategori dan foto kedua inventaris
+* [33mbe02fa9[m perubahan baru
+* [33m0a7d925[m perbaikan
+* [33m5c3e00e[m ini juga
+* [33m0261db7[m perbaikan backend
+* [33mc96f990[m PERUBAHAN DI WEB

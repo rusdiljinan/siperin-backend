@@ -40,6 +40,18 @@ auth.json
 
 # Flutter generated build files
 /build/
+**/flutter/ephemeral/
+**/Flutter/ephemeral/
+**/.plugin_symlinks/
+**/GeneratedPluginRegistrant.*
+**/generated_plugin_registrant.*
+**/generated_plugins.cmake
+**/Flutter-Generated.xcconfig
+**/flutter_export_environment.sh
+**/flutter_native_integration.env
+**/flutter_lldb_helper.py
+**/flutter_lldbinit
+**/flutter_plugins.cmake
 
 # ==========================================
 # ANDROID
