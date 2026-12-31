@@ -18,7 +18,7 @@ class ActivityLogService
         return HistoryAktivitas::create([
             'user_id' => $user->id,
             'aktivitas' => $aktivitas,
-            'target_type' => $target ? class_basename($target) : null,
+            'target_type' => $target ? strtolower(class_basename($target)) : null,
             'target_id' => $target?->getKey(),
             'deskripsi' => $deskripsi,
             'role' => $user->role?->value ?? (string) $user->role,

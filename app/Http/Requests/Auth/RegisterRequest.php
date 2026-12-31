@@ -20,7 +20,7 @@ class RegisterRequest extends FormRequest
             'username' => ['required', 'string', 'max:50', 'unique:users,username'],
             'email' => ['required', 'email', 'max:100', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
-            'role' => ['nullable', Rule::in(array_column(UserRole::cases(), 'value'))],
+            'role' => ['nullable', Rule::in([UserRole::User->value])],
             'phone' => ['nullable', 'string', 'max:20'],
         ];
     }

@@ -8,6 +8,7 @@ use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Mail\PasswordResetMail;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\ActivityLogService;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -69,7 +71,7 @@ class AuthController extends Controller
                 'username' => $request->username,
                 'email' => $request->email,
                 'password' => $request->password,
-                'role' => $request->role ?? UserRole::User->value,
+                'role' => UserRole::User->value,
                 'phone' => $request->phone,
                 'is_active' => true,
             ]);
@@ -118,16 +120,30 @@ class AuthController extends Controller
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
         try {
-            $token = Str::random(64);
+            $email = $request->email;
+            $user = User::where('email', $email)->first();
 
-            DB::table('password_reset_tokens')->updateOrInsert(
-                ['email' => $request->email],
-                ['token' => Hash::make($token), 'created_at' => now()]
+            if ($user) {
+                $token = Str::random(64);
+                DB::table('password_reset_tokens')->updateOrInsert(
+                    ['email' => $email],
+                    ['token' => Hash::make($token), 'created_at' => now()]
+                );
+
+                try {
+                    Mail::to($email)->send(new PasswordResetMail($token));
+                } catch (Throwable $e) {
+                    Log::error('Forgot password email gagal dikirim.', [
+                        'email' => $email,
+                        'exception' => $e,
+                    ]);
+                }
+            }
+
+            return $this->success(
+                null,
+                'Jika email terdaftar, instruksi reset password telah dikirim.'
             );
-
-            return $this->success([
-                'reset_token' => $token,
-            ], 'Permintaan reset password berhasil');
         } catch (Throwable $e) {
             Log::error('Forgot password error', ['error' => $e->getMessage()]);
 

@@ -61,7 +61,7 @@ class BarangController extends Controller
         try {
             $data = $request->validated();
             // keep score fields if present; remove form-only keys
-            unset($data['foto'], $data['foto_2'], $data['nama'], $data['kode'], $data['jumlah'], $data['kondisi'], $data['ruangan'], $data['kategori']);
+            unset($data['foto'], $data['foto_2'], $data['nama'], $data['kode'], $data['jumlah'], $data['kondisi'], $data['ruangan'], $data['kategori'], $data['total_score']);
 
             // If RBS scores are provided, evaluate and attach result
             $scoreKeys = [
@@ -260,7 +260,8 @@ class BarangController extends Controller
                 $data['jumlah'],
                 $data['kondisi'],
                 $data['ruangan'],
-                $data['kategori']
+                $data['kategori'],
+                $data['total_score']
             );
 
             // If RBS scores are provided on update, evaluate and attach
@@ -430,7 +431,19 @@ class BarangController extends Controller
         $fotoPath = $barang->foto_barang;
         $foto2Path = $barang->foto_barang_2;
 
-        $this->barangRepo->delete($barang);
+        try {
+            DB::transaction(function () use ($barang, $user, $nama): void {
+                $this->barangRepo->delete($barang);
+                $this->activityLog->log($user, 'hapus', "Inventaris {$nama} dihapus permanen oleh {$user->name}");
+            });
+        } catch (\Throwable $e) {
+            Log::error('Gagal menghapus inventaris.', [
+                'barang_id' => $id,
+                'exception' => $e,
+            ]);
+
+            return $this->error('Gagal menghapus barang dari database. Silakan coba kembali.', 500);
+        }
 
         if (
             $fotoPath
@@ -449,8 +462,6 @@ class BarangController extends Controller
         ) {
             Storage::disk('public')->delete($foto2Path);
         }
-
-        $this->activityLog->log($user, 'hapus', "Inventaris {$nama} dihapus permanen oleh {$user->name}");
 
         return $this->success(null, 'Barang berhasil dihapus dari database');
     }

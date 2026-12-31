@@ -130,4 +130,68 @@ class BarangRbsTest extends TestCase
         ])
             ->assertCreated();
     }
+
+    public function test_partial_scores_are_rejected(): void
+    {
+        $kategori = Kategori::create(['nama_kategori' => 'Test Kategori']);
+        $user = User::factory()->create([
+            'name' => 'Test User',
+            'username' => 'testuser-partial',
+            'email' => 'testuser-partial@example.test',
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($user)
+            ->postJson('/api/barang', [
+                'kategori_id' => $kategori->id,
+                'nama_barang' => 'Partial Barang',
+                'tahun_pembelian' => 2020,
+                'kode_barang' => 'KB-PARTIAL-001',
+                'jumlah_barang' => 1,
+                'harga_beli' => 1000,
+                'lokasi_ruangan' => 'Ruang A',
+                'fungsional_score' => 3,
+                'fisik_score' => 3,
+                'usia_score' => 3,
+                'perawatan_score' => 3,
+                'keamanan_score' => 3,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['kelengkapan_score']);
+
+        $this->assertDatabaseMissing('barang', [
+            'kode_barang' => 'KB-PARTIAL-001',
+        ]);
+    }
+
+    public function test_client_total_score_is_ignored_without_scores(): void
+    {
+        $kategori = Kategori::create(['nama_kategori' => 'Test Kategori']);
+        $user = User::factory()->create([
+            'name' => 'Test User',
+            'username' => 'testuser-total',
+            'email' => 'testuser-total@example.test',
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($user)
+            ->postJson('/api/barang', [
+                'kategori_id' => $kategori->id,
+                'nama_barang' => 'Manual Barang',
+                'tahun_pembelian' => 2020,
+                'kode_barang' => 'KB-TOTAL-001',
+                'jumlah_barang' => 1,
+                'harga_beli' => 1000,
+                'kondisi_barang' => 'Sangat Baik',
+                'lokasi_ruangan' => 'Ruang A',
+                'total_score' => 18,
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('barang', [
+            'kode_barang' => 'KB-TOTAL-001',
+            'kondisi_barang' => 'Sangat Baik',
+            'total_score' => null,
+        ]);
+    }
 }

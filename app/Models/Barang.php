@@ -80,7 +80,7 @@ class Barang extends Model
     public function history(): HasMany
     {
         return $this->hasMany(HistoryAktivitas::class, 'target_id')
-            ->where('target_type', 'barang')
+            ->whereIn('target_type', ['barang', 'Barang'])
             ->latest();
     }
 }
