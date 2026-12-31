@@ -5,7 +5,7 @@ void main() {
   test('uses the production Railway HTTPS API URL', () {
     expect(
       ApiConstants.baseUrl,
-      'https://siperin-backend-production.up.railway.app/api',
+      'https://siperin-backend-production-38bf2921.up.railway.app/api',
     );
   });
 }

@@ -1,7 +1,10 @@
 /// Konfigurasi endpoint REST API Laravel SIPERIN.
 class ApiConstants {
-  static const String baseUrl =
-      'https://siperin-backend-production.up.railway.app/api';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue:
+        'https://siperin-backend-production-38bf2921.up.railway.app/api',
+  );
 
   static const String login = '/login';
   static const String logout = '/logout';

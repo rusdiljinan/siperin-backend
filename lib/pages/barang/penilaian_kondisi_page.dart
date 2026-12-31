@@ -51,38 +51,40 @@ class _PenilaianKondisiPageState extends State<PenilaianKondisiPage> {
     required String title,
     required String desc,
     required int value,
-    required Function(int?) onChanged,
+    required ValueChanged<int?> onChanged,
     required List<Map<String, Object>> options,
   }) {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            Text(
-              desc,
-              style: TextStyle(
-                fontSize: 13,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+        child: RadioGroup<int>(
+          groupValue: value,
+          onChanged: onChanged,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Text(
+                desc,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            ...options.map((opt) {
-              final label = opt.keys.first;
-              final val = opt.values.first as int;
-              return RadioListTile<int>(
-                value: val,
-                groupValue: value,
-                title: Text(label),
-                onChanged: onChanged,
-                dense: true,
-              );
-            }),
-          ],
+              const SizedBox(height: 8),
+              ...options.map((opt) {
+                final label = opt.keys.first;
+                final val = opt.values.first as int;
+                return RadioListTile<int>(
+                  value: val,
+                  title: Text(label),
+                  dense: true,
+                );
+              }),
+            ],
+          ),
         ),
       ),
     );
